@@ -33,7 +33,7 @@ module RailsBand
           @path ||= @event.payload.fetch(:path).split('?', 2).first
         end
 
-        if Gem::Version.new(Rails.version) >= Gem::Version.new('6.1')
+        if rails_version_at_least?('6.1')
           define_method(:request) do
             @request ||= @event.payload[:request]
           end

@@ -9,29 +9,20 @@ module RailsBand
           @keys ||= @event.payload.fetch(:keys)
         end
 
-        if Gem::Version.new(Rails.version) >= Gem::Version.new('7.0')
+        if rails_version_at_least?('7.0')
           # @see https://github.com/rails/rails/pull/41809
           define_method(:controller) do
             @controller ||= @event.payload.dig(:context, :controller)
           end
-        end
 
-        if Gem::Version.new(Rails.version) >= Gem::Version.new('7.0')
-          # @see https://github.com/rails/rails/pull/41809
           define_method(:action) do
             @action ||= @event.payload.dig(:context, :action)
           end
-        end
 
-        if Gem::Version.new(Rails.version) >= Gem::Version.new('7.0')
-          # @see https://github.com/rails/rails/pull/41809
           define_method(:request) do
             @request ||= @event.payload.dig(:context, :request)
           end
-        end
 
-        if Gem::Version.new(Rails.version) >= Gem::Version.new('7.0')
-          # @see https://github.com/rails/rails/pull/41809
           define_method(:params) do
             @params ||= @event.payload.dig(:context, :params)
           end

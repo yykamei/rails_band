@@ -49,13 +49,11 @@ module RailsBand
           @view_runtime ||= @event.payload.fetch(:view_runtime)
         end
 
-        if Gem::Version.new(Rails.version) >= Gem::Version.new('6.1')
+        if rails_version_at_least?('6.1')
           define_method(:request) do
             @request ||= @event.payload[:request]
           end
-        end
 
-        if Gem::Version.new(Rails.version) >= Gem::Version.new('6.1')
           define_method(:response) do
             @response ||= @event.payload[:response]
           end
