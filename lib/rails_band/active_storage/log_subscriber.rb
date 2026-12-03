@@ -16,8 +16,9 @@ require 'rails_band/active_storage/event/analyze'
 module RailsBand
   module ActiveStorage
     # The custom LogSubscriber for ActiveStorage.
-    class LogSubscriber < ::ActiveSupport::LogSubscriber
+    class LogSubscriber < EventSubscriber
       mattr_accessor :consumers
+      self.notification_namespace = :active_storage
 
       def service_upload(event)
         consumer_of(__method__)&.call(Event::ServiceUpload.new(event))
@@ -65,12 +66,6 @@ module RailsBand
 
       def analyze(event)
         consumer_of(__method__)&.call(Event::Analyze.new(event))
-      end
-
-      private
-
-      def consumer_of(sub_event)
-        consumers[:"#{sub_event}.active_storage"] || consumers[:active_storage] || consumers[:default]
       end
     end
   end

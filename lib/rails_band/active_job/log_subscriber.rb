@@ -17,8 +17,9 @@ require 'rails_band/active_job/event/step_started'
 module RailsBand
   module ActiveJob
     # The custom LogSubscriber for ActiveJob.
-    class LogSubscriber < ::ActiveSupport::LogSubscriber
+    class LogSubscriber < EventSubscriber
       mattr_accessor :consumers
+      self.notification_namespace = :active_job
 
       def enqueue_at(event)
         consumer_of(__method__)&.call(Event::EnqueueAt.new(event))
@@ -70,12 +71,6 @@ module RailsBand
 
       def step_started(event)
         consumer_of(__method__)&.call(Event::StepStarted.new(event))
-      end
-
-      private
-
-      def consumer_of(sub_event)
-        consumers[:"#{sub_event}.active_job"] || consumers[:active_job] || consumers[:default]
       end
     end
   end

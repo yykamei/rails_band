@@ -8,8 +8,9 @@ require 'rails_band/action_view/event/render_layout'
 module RailsBand
   module ActionView
     # The custom LogSubscriber for ActionView.
-    class LogSubscriber < ::ActiveSupport::LogSubscriber
+    class LogSubscriber < EventSubscriber
       mattr_accessor :consumers
+      self.notification_namespace = :action_view
 
       def render_template(event)
         consumer_of(__method__)&.call(Event::RenderTemplate.new(event))
@@ -25,12 +26,6 @@ module RailsBand
 
       def render_layout(event)
         consumer_of(__method__)&.call(Event::RenderLayout.new(event))
-      end
-
-      private
-
-      def consumer_of(sub_event)
-        consumers[:"#{sub_event}.action_view"] || consumers[:action_view] || consumers[:default]
       end
     end
   end

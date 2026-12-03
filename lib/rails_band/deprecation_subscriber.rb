@@ -2,7 +2,7 @@
 
 module RailsBand
   # DeprecationSubscriber is responsible for logging deprecation warnings.
-  class DeprecationSubscriber < ::ActiveSupport::LogSubscriber
+  class DeprecationSubscriber < EventSubscriber
     # DeprecationEvent is a wrapper around a deprecation notification event.
     class DeprecationEvent < BaseEvent
       def message
@@ -23,18 +23,11 @@ module RailsBand
     end
 
     mattr_accessor :consumers
+    self.notification_namespace = :rails
+    self.consumer_group = :deprecation
 
     def deprecation(event)
-      consumer&.call(DeprecationEvent.new(event))
-    end
-
-    private
-
-    def consumer
-      # HACK: ActiveSupport::Subscriber has the instance variable @namespace, but it's not documented.
-      #       This hack might possibly break in the future.
-      namespace = self.class.instance_variable_get(:@namespace)
-      consumers[:"deprecation.#{namespace}"] || consumers[:deprecation] || consumers[:default]
+      consumer_of(__method__)&.call(DeprecationEvent.new(event))
     end
   end
 end

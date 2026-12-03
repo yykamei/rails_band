@@ -19,8 +19,9 @@ require 'rails_band/active_support/event/message_serializer_fallback'
 module RailsBand
   module ActiveSupport
     # The custom LogSubscriber for ActiveSupport.
-    class LogSubscriber < ::ActiveSupport::LogSubscriber
+    class LogSubscriber < EventSubscriber
       mattr_accessor :consumers
+      self.notification_namespace = :active_support
 
       def cache_read(event)
         consumer_of(__method__)&.call(Event::CacheRead.new(event))
@@ -80,12 +81,6 @@ module RailsBand
 
       def message_serializer_fallback(event)
         consumer_of(__method__)&.call(Event::MessageSerializerFallback.new(event))
-      end
-
-      private
-
-      def consumer_of(sub_event)
-        consumers[:"#{sub_event}.active_support"] || consumers[:active_support] || consumers[:default]
       end
     end
   end

@@ -6,8 +6,9 @@ require 'rails_band/action_mailer/event/process'
 module RailsBand
   module ActionMailer
     # The custom LogSubscriber for ActionMailer.
-    class LogSubscriber < ::ActiveSupport::LogSubscriber
+    class LogSubscriber < EventSubscriber
       mattr_accessor :consumers
+      self.notification_namespace = :action_mailer
 
       def deliver(event)
         consumer_of(__method__)&.call(Event::Deliver.new(event))
@@ -15,12 +16,6 @@ module RailsBand
 
       def process(event)
         consumer_of(__method__)&.call(Event::Process.new(event))
-      end
-
-      private
-
-      def consumer_of(sub_event)
-        consumers[:"#{sub_event}.action_mailer"] || consumers[:action_mailer] || consumers[:default]
       end
     end
   end

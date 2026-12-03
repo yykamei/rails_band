@@ -5,20 +5,12 @@ require 'rails_band/railties/event/load_config_initializer'
 module RailsBand
   module Railties
     # LogSubscriber is responsible for calling the user-specified consumer for railties events.
-    class LogSubscriber < ::ActiveSupport::LogSubscriber
+    class LogSubscriber < EventSubscriber
       mattr_accessor :consumers
+      self.notification_namespace = :railties
 
       def load_config_initializer(event)
-        consumer&.call(Event::LoadConfigInitializer.new(event))
-      end
-
-      private
-
-      def consumer
-        # HACK: ActiveSupport::Subscriber has the instance variable @namespace, but it's not documented.
-        #       This hack might possibly break in the future.
-        namespace = self.class.instance_variable_get(:@namespace)
-        consumers[:"load_config_initializer.#{namespace}"] || consumers[:railties] || consumers[:default]
+        consumer_of(__method__)&.call(Event::LoadConfigInitializer.new(event))
       end
     end
   end
