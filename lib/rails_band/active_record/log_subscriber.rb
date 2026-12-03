@@ -11,8 +11,9 @@ require 'rails_band/active_record/event/deprecated_association'
 module RailsBand
   module ActiveRecord
     # The custom LogSubscriber for ActiveRecord.
-    class LogSubscriber < ::ActiveSupport::LogSubscriber
+    class LogSubscriber < EventSubscriber
       mattr_accessor :consumers
+      self.notification_namespace = :active_record
 
       def strict_loading_violation(event)
         consumer_of(__method__)&.call(Event::StrictLoadingViolation.new(event))
@@ -40,12 +41,6 @@ module RailsBand
 
       def deprecated_association(event)
         consumer_of(__method__)&.call(Event::DeprecatedAssociation.new(event))
-      end
-
-      private
-
-      def consumer_of(sub_event)
-        consumers[:"#{sub_event}.active_record"] || consumers[:active_record] || consumers[:default]
       end
     end
   end

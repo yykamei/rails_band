@@ -21,8 +21,9 @@ module RailsBand
     INTERNAL_PARAMS = %w[controller action format _method only_path].freeze
 
     # The custom LogSubscriber for ActionController.
-    class LogSubscriber < ::ActiveSupport::LogSubscriber
+    class LogSubscriber < EventSubscriber
       mattr_accessor :consumers
+      self.notification_namespace = :action_controller
 
       def write_fragment(event)
         consumer_of(__method__)&.call(Event::WriteFragment.new(event))
@@ -74,12 +75,6 @@ module RailsBand
 
       def rate_limit(event)
         consumer_of(__method__)&.call(Event::RateLimit.new(event))
-      end
-
-      private
-
-      def consumer_of(sub_event)
-        consumers[:"#{sub_event}.action_controller"] || consumers[:action_controller] || consumers[:default]
       end
     end
   end

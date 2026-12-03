@@ -7,8 +7,9 @@ require 'rails_band/action_dispatch/event/request'
 module RailsBand
   module ActionDispatch
     # The custom LogSubscriber for ActionDispatch.
-    class LogSubscriber < ::ActiveSupport::LogSubscriber
+    class LogSubscriber < EventSubscriber
       mattr_accessor :consumers
+      self.notification_namespace = :action_dispatch
 
       def process_middleware(event)
         consumer_of(__method__)&.call(Event::ProcessMiddleware.new(event))
@@ -20,12 +21,6 @@ module RailsBand
 
       def request(event)
         consumer_of(__method__)&.call(Event::Request.new(event))
-      end
-
-      private
-
-      def consumer_of(sub_event)
-        consumers[:"#{sub_event}.action_dispatch"] || consumers[:action_dispatch] || consumers[:default]
       end
     end
   end
