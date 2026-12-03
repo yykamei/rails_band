@@ -23,7 +23,7 @@ module RailsBand
           @cache_hit ||= @event.payload.fetch(:cache_hit)
         end
 
-        if Gem::Version.new(Rails.version) >= Gem::Version.new('7.1.0.alpha')
+        if rails_version_at_least?('7.1.0.alpha')
           define_method(:locals) do
             @locals ||= @event.payload[:locals]
           end

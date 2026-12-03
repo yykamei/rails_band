@@ -42,5 +42,12 @@ module RailsBand
     def slice(*args)
       to_h.slice(*args)
     end
+
+    # Event classes use this to define attributes that only exist on newer
+    # Rails releases.
+    def self.rails_version_at_least?(version)
+      Gem::Version.new(Rails.version) >= Gem::Version.new(version)
+    end
+    private_class_method :rails_version_at_least?
   end
 end

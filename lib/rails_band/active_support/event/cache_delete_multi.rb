@@ -9,7 +9,7 @@ module RailsBand
           @key ||= @event.payload.fetch(:key)
         end
 
-        if Gem::Version.new(Rails.version) >= Gem::Version.new('6.1')
+        if rails_version_at_least?('6.1')
           define_method(:store) do
             @store ||= @event.payload.fetch(:store)
           end

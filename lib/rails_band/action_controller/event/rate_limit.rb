@@ -10,7 +10,7 @@ module RailsBand
         end
 
         # @note The following attributes are only available in Rails 8.1+
-        if Gem::Version.new(Rails.version) >= Gem::Version.new('8.1.0.alpha')
+        if rails_version_at_least?('8.1.0.alpha')
           define_method(:count) do
             @count ||= @event.payload.fetch(:count)
           end
