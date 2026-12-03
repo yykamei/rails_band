@@ -2,6 +2,13 @@
 
 module RailsBand
   # The base class of each Event class.
+  #
+  # Subclasses wrap an ActiveSupport::Notifications::Event and expose payload
+  # values as public methods. #to_h and #slice return those values together
+  # with the common notification attributes.
+  #
+  #   event = RailsBand::ActionController::Event::ProcessAction.new(notification)
+  #   event.slice(:controller, :action)
   class BaseEvent
     attr_reader :name, :time, :end, :transaction_id,
                 :cpu_time, :idle_time, :allocations, :duration
@@ -24,7 +31,9 @@ module RailsBand
         name: @name, time: @time, end: @end, transaction_id: @transaction_id,
         cpu_time: @cpu_time, idle_time: @idle_time, allocations: @allocations, duration: @duration
       }.merge!(
-        public_methods(false).reject { |meth| non_hash_keys.include?(meth) }.to_h do |meth|
+        # Public methods of the event subclass are payload keys, so helper
+        # methods must stay private.
+        public_methods(false).to_h do |meth|
           [meth, public_send(meth)]
         end
       )
@@ -32,12 +41,6 @@ module RailsBand
 
     def slice(*args)
       to_h.slice(*args)
-    end
-
-    private
-
-    def non_hash_keys
-      @non_hash_keys ||= []
     end
   end
 end
