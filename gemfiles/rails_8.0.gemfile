@@ -3,6 +3,10 @@
 source 'https://rubygems.org'
 
 gem 'image_processing', '~> 2.0'
+# json 3.0 removed the quirks_mode keyword from JSON.parse and
+# JSON.generate, which ActiveSupport::JSON in activesupport 8.0 still passes.
+# Remove this pin once a Rails 8.0.x release that supports json 3 ships.
+gem 'json', '< 3'
 gem 'mini_magick'
 gem 'minitest', '~> 5.0'
 gem 'puma'

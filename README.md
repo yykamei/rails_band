@@ -25,6 +25,24 @@ Or install it yourself as:
 gem install rails_band
 ```
 
+## Supported versions
+
+rails_band supports Ruby 2.6 through 4.1. The following table lists the Rails versions tested in CI for each Ruby version:
+
+| Ruby | Rails versions |
+| ---- | -------------- |
+| 2.6 | 6.0, 6.1 |
+| 2.7 | 6.0, 6.1, 7.0 |
+| 3.0 | 6.0, 6.1, 7.0, 7.1 |
+| 3.1 | 6.0, 6.1, 7.0, 7.1, 7.2 |
+| 3.2 | 6.0, 6.1, 7.0, 7.1, 7.2, 8.0, 8.1 |
+| 3.3 | 6.0, 6.1, 7.0, 7.1, 7.2, 8.0, 8.1, edge |
+| 3.4 | 7.0, 7.1, 7.2, 8.0, 8.1, edge |
+| 4.0 | 8.0, 8.1, edge |
+| 4.1 | 8.0, 8.1, edge |
+
+Ruby 4.1 is only tested with Rails 8.0, 8.1, and edge; Rails 6.0 through 7.2 are not supported on Ruby 4.1.
+
 ## Usage
 
 rails_band automatically replaces each `LogSubscriber` with its own ones after it's loaded as a gem. And then, you
